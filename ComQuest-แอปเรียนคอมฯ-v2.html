@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ComQuest — เรียนคอมฯ แบบเกม</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;
+  --surface:#0f1320;
+  --surface2:#161c2e;
+  --surface3:#1e2640;
+  --border:rgba(100,160,255,0.12);
+  --border2:rgba(100,160,255,0.25);
+  --blue:#4da6ff;
+  --cyan:#00e5ff;
+  --green:#00ff88;
+  --yellow:#ffe040;
+  --red:#ff4d6d;
+  --purple:#b066ff;
+  --text:#e8f0ff;
+  --text2:#7a8bb0;
+  --text3:#3d4d6a;
+  --font:'Sarabun',sans-serif;
+  --display:'Orbitron',sans-serif;
+  --glow-blue:0 0 20px rgba(77,166,255,0.4);
+  --glow-green:0 0 20px rgba(0,255,136,0.4);
+  --glow-yellow:0 0 20px rgba(255,224,64,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;position:relative}
+
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(77,166,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(77,166,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(77,166,255,0.08),transparent);pointer-events:none}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;animation:fadeUp .3s ease}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ===== HOME SCREEN ===== */
+#home{align-items:center;justify-content:center;padding:2rem 1.5rem;gap:1.5rem}
+.home-logo{text-align:center}
+.home-logo .game-title{font-family:var(--display);font-size:clamp(32px,8vw,56px);font-weight:900;letter-spacing:0.05em;background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;line-height:1}
+.home-logo .subtitle{font-size:14px;color:var(--text2);margin-top:6px;letter-spacing:0.1em}
+.player-card{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:1.25rem}
+.player-header{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.player-name{font-size:18px;font-weight:700}
+.player-level{font-size:12px;color:var(--cyan);font-family:var(--display);letter-spacing:0.05em}
+.xp-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.xp-label{font-size:11px;color:var(--text2);width:36px}
+.xp-bar{flex:1;height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.xp-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .6s ease}
+.xp-text{font-size:11px;color:var(--text2);width:48px;text-align:right}
+.stats-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat-mini{background:var(--surface2);border-radius:10px;padding:8px;text-align:center}
+.stat-mini-num{font-size:18px;font-weight:700;color:var(--yellow)}
+.stat-mini-lbl{font-size:10px;color:var(--text3);margin-top:2px}
+.menu-grid{width:100%;max-width:360px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-btn{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem;cursor:pointer;transition:all .2s;text-align:left;display:flex;flex-direction:column;gap:6px}
+.menu-btn:hover,.menu-btn:active{border-color:var(--blue);background:rgba(77,166,255,0.08);transform:scale(0.98)}
+.menu-btn.primary{border-color:rgba(77,166,255,0.4);background:rgba(77,166,255,0.08)}
+.menu-icon{font-size:24px}
+.menu-label{font-size:14px;font-weight:600}
+.menu-desc{font-size:11px;color:var(--text2)}
+
+/* ===== TOPIC SELECT ===== */
+#topics{padding:1.5rem}
+.screen-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.back-btn{width:36px;height:36px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0}
+.screen-title{font-size:18px;font-weight:700}
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.topic-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.topic-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.topic-card[data-color="blue"]::before{background:var(--blue)}
+.topic-card[data-color="cyan"]::before{background:var(--cyan)}
+.topic-card[data-color="green"]::before{background:var(--green)}
+.topic-card[data-color="yellow"]::before{background:var(--yellow)}
+.topic-card[data-color="purple"]::before{background:var(--purple)}
+.topic-card[data-color="red"]::before{background:var(--red)}
+.topic-card:hover{transform:translateY(-2px);border-color:var(--border2)}
+.topic-icon{font-size:28px;margin-bottom:8px}
+.topic-name{font-size:14px;font-weight:600;margin-bottom:4px;line-height:1.3}
+.topic-questions{font-size:11px;color:var(--text2)}
+.topic-stars{display:flex;gap:2px;margin-top:6px}
+.star{font-size:12px;color:var(--text3)}
+.star.lit{color:var(--yellow)}
+.locked-overlay{position:absolute;inset:0;background:rgba(7,9,15,0.7);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px}
+
+/* ===== QUIZ SCREEN ===== */
+#quiz{padding:0}
+.quiz-top{padding:1rem 1.5rem;display:flex;align-items:center;gap:12px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.quiz-progress-wrap{flex:1}
+.quiz-progress-bar{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:3px;transition:width .4s ease}
+.quiz-info{display:flex;justify-content:space-between;font-size:11px;color:var(--text2)}
+.timer-wrap{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:6px 12px;min-width:60px;justify-content:center}
+.timer-num{font-family:var(--display);font-size:16px;font-weight:700;color:var(--cyan);transition:color .3s}
+.timer-num.urgent{color:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:0.5}}
+.quiz-body{padding:1.5rem;flex:1}
+.question-num{font-size:12px;color:var(--cyan);font-family:var(--display);letter-spacing:0.1em;margin-bottom:10px}
+.question-text{font-size:17px;font-weight:600;line-height:1.6;margin-bottom:1.5rem;min-height:60px}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice-btn{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;text-align:left;cursor:pointer;font-family:var(--font);font-size:15px;color:var(--text);transition:all .2s;display:flex;align-items:center;gap:12px}
+.choice-btn:hover:not(:disabled){border-color:var(--blue);background:rgba(77,166,255,0.08)}
+.choice-letter{width:28px;height:28px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;color:var(--text2);transition:all .2s}
+.choice-btn:hover:not(:disabled) .choice-letter{background:rgba(77,166,255,0.2);color:var(--blue)}
+.choice-btn.correct{border-color:var(--green);background:rgba(0,255,136,0.08)}
+.choice-btn.correct .choice-letter{background:var(--green);color:#000}
+.choice-btn.wrong{border-color:var(--red);background:rgba(255,77,109,0.08)}
+.choice-btn.wrong .choice-letter{background:var(--red);color:#fff}
+.choice-btn.reveal{border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.04);opacity:0.5}
+.choice-btn:disabled{cursor:default}
+.feedback-box{margin-top:1.25rem;background:var(--surface2);border-radius:14px;padding:1rem;border-left:3px solid var(--green);display:none}
+.feedback-box.wrong{border-color:var(--red)}
+.feedback-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.feedback-text{font-size:14px;color:var(--text2);line-height:1.6}
+.next-btn{width:100%;margin-top:1rem;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;border-radius:14px;padding:14px;font-family:var(--font);font-size:16px;font-weight:700;color:#000;cursor:pointer;display:none;transition:opacity .2s}
+.next-btn:hover{opacity:0.9}
+.streak-toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:var(--yellow);color:#000;border-radius:20px;padding:8px 20px;font-weight:700;font-size:14px;font-family:var(--display);display:none;z-index:200;animation:toastIn .3s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ===== RESULT SCREEN ===== */
+#result{align-items:center;justify-content:center;padding:2rem 1.5rem;gap:1.25rem}
+.result-badge{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;border:3px solid var(--yellow);box-shadow:var(--glow-yellow);animation:badgePop .5s ease}
+@keyframes badgePop{0%{transform:scale(0)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.result-title{font-family:var(--display);font-size:22px;font-weight:900;text-align:center}
+.result-score{font-family:var(--display);font-size:48px;font-weight:900;color:var(--yellow);text-shadow:var(--glow-yellow)}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:360px}
+.result-stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
+.result-stat-num{font-size:22px;font-weight:700}
+.result-stat-lbl{font-size:11px;color:var(--text2);margin-top:3px}
+.xp-gained{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);border-radius:14px;padding:12px 20px;font-size:15px;font-weight:600;color:var(--green);text-align:center}
+.result-btns{display:flex;gap:10px;width:100%;max-width:360px}
+.result-btn{flex:1;padding:14px;border-radius:14px;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .2s}
+.result-btn.primary{background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;color:#000}
+
+/* ===== AI CHAT ===== */
+#aichat{padding:0;flex-direction:column}
+.chat-header{padding:1rem 1.5rem;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.ai-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--purple),var(--blue));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ai-name{font-size:15px;font-weight:600}
+.ai-status{font-size:11px;color:var(--green)}
+.chat-messages{flex:1;overflow-y:auto;padding:1rem 1.5rem;display:flex;flex-direction:column;gap:12px;min-height:0;padding-bottom:120px}
+.msg{max-width:85%;animation:msgIn .2s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.user{align-self:flex-end}
+.msg.ai{align-self:flex-start}
+.msg-bubble{padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.7}
+.msg.user .msg-bubble{background:linear-gradient(135deg,rgba(77,166,255,0.25),rgba(0,229,255,0.15));border:1px solid rgba(77,166,255,0.3);border-radius:16px 16px 4px 16px}
+.msg.ai .msg-bubble{background:var(--surface2);border:1px solid var(--border);border-radius:16px 16px 16px 4px;color:var(--text)}
+.msg-time{font-size:10px;color:var(--text3);margin-top:4px;padding:0 4px}
+.msg.user .msg-time{text-align:right}
+.chat-input-wrap{position:fixed;bottom:0;left:0;right:0;padding:1rem 1.5rem;background:var(--bg);border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end}
+.chat-input{flex:1;background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:10px 14px;color:var(--text);font-family:var(--font);font-size:14px;resize:none;max-height:100px;min-height:42px;outline:none;line-height:1.5}
+.chat-input:focus{border-color:rgba(77,166,255,0.5)}
+.send-btn{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--cyan));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:opacity .2s}
+.send-btn:hover{opacity:0.85}
+.send-btn:disabled{opacity:0.4;cursor:default}
+.quick-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-ms-overflow-style:none;scrollbar-width:none}
+.quick-chips::-webkit-scrollbar{display:none}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;white-space:nowrap;cursor:pointer;color:var(--text2);transition:all .2s;font-family:var(--font)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.typing-indicator{display:flex;gap:4px;padding:12px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:16px 16px 16px 4px;width:fit-content}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:typingDot 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingDot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* ===== LEADERBOARD ===== */
+#leaderboard{padding:1.5rem}
+.lb-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin-bottom:8px;transition:all .2s}
+.lb-item.me{border-color:var(--blue);background:rgba(77,166,255,0.06)}
+.lb-rank{font-family:var(--display);font-size:16px;font-weight:700;width:28px;text-align:center;flex-shrink:0}
+.lb-rank.gold{color:var(--yellow)}
+.lb-rank.silver{color:#c0c8d8}
+.lb-rank.bronze{color:#cd7f32}
+.lb-avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.lb-name{flex:1;font-size:14px;font-weight:500}
+.lb-score{font-family:var(--display);font-size:14px;font-weight:700;color:var(--yellow)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(7,9,15,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;z-index:100;padding:6px 0;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;transition:all .2s;border:none;background:none;font-family:var(--font)}
+.nav-item .nav-icon{font-size:20px;transition:transform .2s}
+.nav-item.active .nav-icon{transform:scale(1.15)}
+.nav-item .nav-lbl{font-size:10px;color:var(--text3);transition:color .2s}
+.nav-item.active .nav-lbl{color:var(--cyan)}
+.screens-wrap{height:100vh;padding-bottom:60px}
+
+.mic-btn{width:42px;height:42px;border-radius:12px;background:rgba(176,102,255,0.2);border:1px solid rgba(176,102,255,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:all .2s}
+.mic-btn:hover{background:rgba(176,102,255,0.35)}
+.mic-btn.recording{background:#B066FF;border-color:#B066FF;animation:micPulse .6s infinite alternate}
+@keyframes micPulse{to{transform:scale(1.1);box-shadow:0 0 12px rgba(176,102,255,0.6)}}
+.mic-status{font-size:12px;color:#B066FF;text-align:center;margin-bottom:4px;min-height:16px}
+</style>
+</head>
+<body>
+
+<div class="screens-wrap">
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div class="home-logo">
+    <div class="game-title">COMQUEST</div>
+    <div class="subtitle">เรียนวิทยาการคำนวณ · แบบเกม</div>
+  </div>
+  <div class="player-card">
+    <div class="player-header">
+      <div class="avatar">🧑‍💻</div>
+      <div>
+        <div class="player-name" id="player-name">นักเรียน ม.ปลาย</div>
+        <div class="player-level" id="player-level-text">LEVEL 1 · ROOKIE</div>
+      </div>
+    </div>
+    <div class="xp-row">
+      <div class="xp-label">XP</div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-bar" style="width:0%"></div></div>
+      <div class="xp-text" id="xp-text">0 / 100</div>
+    </div>
+    <div class="stats-mini">
+      <div class="stat-mini"><div class="stat-mini-num" id="home-streak">0</div><div class="stat-mini-lbl">🔥 Streak</div></div>
+      <div class="stat-mini"><div class="stat-mini-num" id="home-score">0</div><div class="stat-mini-lbl">⭐ คะแนน</div></div>
+      <div class="stat-mini"><div class="stat-mini-num" id="home-badge">0</div><div class="stat-mini-lbl">🏅 Badge</div></div>
+    </div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-btn primary" onclick="showScreen('topics')">
+      <div class="menu-icon">🎮</div>
+      <div class="menu-label">เล่นด่าน</div>
+      <div class="menu-desc">เลือกหัวข้อแล้วทำควิซ</div>
+    </div>
+    <div class="menu-btn" onclick="showScreen('aichat')">
+      <div class="menu-icon">🤖</div>
+      <div class="menu-label">ถาม AI</div>
+      <div class="menu-desc">สอบถามได้ตลอด 24 ชม.</div>
+    </div>
+    <div class="menu-btn" onclick="showScreen('leaderboard')">
+      <div class="menu-icon">🏆</div>
+      <div class="menu-label">อันดับ</div>
+      <div class="menu-desc">ดูอันดับห้องเรียน</div>
+    </div>
+    <div class="menu-btn" onclick="alert('ฟีเจอร์นี้กำลังพัฒนา!')">
+      <div class="menu-icon">📚</div>
+      <div class="menu-label">คลังความรู้</div>
+      <div class="menu-desc">สรุปเนื้อหาทุกบท</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPICS -->
+<div class="screen" id="topics">
+  <div style="padding:1.5rem 1.5rem 0">
+    <div class="screen-header">
+      <div class="back-btn" onclick="showScreen('home')">←</div>
+      <div class="screen-title">เลือกหัวข้อ</div>
+    </div>
+  </div>
+  <div style="padding:0 1.5rem 1.5rem">
+    <div class="topic-grid" id="topic-grid"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quiz">
+  <div class="quiz-top">
+    <div class="back-btn" onclick="confirmQuit()">✕</div>
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-prog"></div></div>
+      <div class="quiz-info">
+        <span id="quiz-q-info">คำถาม 1/10</span>
+        <span id="quiz-score-info">⭐ 0</span>
+      </div>
+    </div>
+    <div class="timer-wrap"><div class="timer-num" id="timer">20</div></div>
+  </div>
+  <div class="quiz-body">
+    <div class="question-num" id="q-num">QUESTION 01</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback-box" id="feedback">
+      <div class="feedback-title" id="fb-title"></div>
+      <div class="feedback-text" id="fb-text"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">ข้อถัดไป →</button>
+  </div>
+  <div class="streak-toast" id="streak-toast"></div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="result">
+  <div class="result-badge" id="result-badge">🏆</div>
+  <div class="result-title" id="result-title">ยอดเยี่ยม!</div>
+  <div class="result-score" id="result-score">0</div>
+  <div style="font-size:13px;color:var(--text2)">คะแนนรวม</div>
+  <div class="result-grid">
+    <div class="result-stat"><div class="result-stat-num" id="res-correct" style="color:var(--green)">0</div><div class="result-stat-lbl">ถูก</div></div>
+    <div class="result-stat"><div class="result-stat-num" id="res-wrong" style="color:var(--red)">0</div><div class="result-stat-lbl">ผิด</div></div>
+    <div class="result-stat"><div class="result-stat-num" id="res-streak" style="color:var(--yellow)">0</div><div class="result-stat-lbl">🔥 Streak</div></div>
+  </div>
+  <div class="xp-gained" id="xp-gained">+ 0 XP</div>
+  <div class="result-btns">
+    <div class="result-btn" onclick="showScreen('topics')">เลือกด่านใหม่</div>
+    <div class="result-btn primary" onclick="retryQuiz()">เล่นอีกครั้ง</div>
+  </div>
+</div>
+
+<!-- AI CHAT -->
+<div class="screen" id="aichat">
+  <div class="chat-header">
+    <div class="back-btn" onclick="showScreen('home')">←</div>
+    <div class="ai-avatar">🤖</div>
+    <div>
+      <div class="ai-name">ComBot AI</div>
+      <div class="ai-status">● ออนไลน์ตลอด 24 ชม.</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-input-wrap">
+    <div style="flex:1">
+      <div class="quick-chips" id="quick-chips"></div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <textarea class="chat-input" id="chat-input" placeholder="ถามเรื่องวิทยาการคำนวณ..." rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="ถามด้วยเสียง">🎙️</button>
+        <button class="send-btn" id="send-btn" onclick="sendChat()">➤</button>
+      </div>
+      <div class="mic-status" id="mic-status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="screen" id="leaderboard">
+  <div style="padding:1.5rem 1.5rem 0">
+    <div class="screen-header">
+      <div class="back-btn" onclick="showScreen('home')">←</div>
+      <div class="screen-title">🏆 อันดับห้องเรียน</div>
+    </div>
+  </div>
+  <div style="padding:0 1.5rem 1.5rem" id="lb-list"></div>
+</div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-lbl">หน้าหลัก</span></button>
+  <button class="nav-item" id="nav-topics" onclick="showScreen('topics')"><span class="nav-icon">🎮</span><span class="nav-lbl">ด่าน</span></button>
+  <button class="nav-item" id="nav-aichat" onclick="showScreen('aichat')"><span class="nav-icon">🤖</span><span class="nav-lbl">AI</span></button>
+  <button class="nav-item" id="nav-leaderboard" onclick="showScreen('leaderboard')"><span class="nav-icon">🏆</span><span class="nav-lbl">อันดับ</span></button>
+</div>
+
+<script>
+// ===== GAME STATE =====
+let gs = JSON.parse(localStorage.getItem('comquest') || 'null') || {
+  xp:0, level:1, totalScore:0, streak:0, maxStreak:0, badges:0, completedTopics:{}
+};
+const saveGS = () => localStorage.setItem('comquest', JSON.stringify(gs));
+
+// ===== TOPICS DATA =====
+const topics = [
+  {id:'algo', name:'อัลกอริทึม', icon:'⚡', color:'blue', questions:10, desc:'การแก้ปัญหาเชิงคำนวณ'},
+  {id:'data', name:'โครงสร้างข้อมูล', icon:'🗂️', color:'cyan', questions:10, desc:'Array, Stack, Queue, Tree'},
+  {id:'network', name:'เครือข่าย', icon:'🌐', color:'green', questions:10, desc:'Internet, Protocol, IP'},
+  {id:'security', name:'ความปลอดภัย', icon:'🔐', color:'yellow', questions:10, desc:'Cyber, Encrypt, Privacy'},
+  {id:'ai', name:'ปัญญาประดิษฐ์', icon:'🧠', color:'purple', questions:10, desc:'ML, AI, Neural Network'},
+  {id:'code', name:'การเขียนโปรแกรม', icon:'💻', color:'red', questions:10, desc:'Python, Logic, Debug'},
+];
+
+// ===== QUESTIONS BANK =====
+const qBank = {
+  algo:[
+    {q:'อัลกอริทึมคืออะไร?',choices:['ภาษาโปรแกรม','ขั้นตอนการแก้ปัญหาแบบมีลำดับ','อุปกรณ์คอมพิวเตอร์','ฐานข้อมูล'],ans:1,exp:'อัลกอริทึมคือชุดขั้นตอนที่ชัดเจนและมีลำดับ เพื่อแก้ปัญหาหรือทำงานให้สำเร็จ'},
+    {q:'Flowchart ใช้ทำอะไร?',choices:['เขียนโค้ด','แสดงขั้นตอนการทำงานเป็นภาพ','เก็บข้อมูล','ออกแบบเว็บ'],ans:1,exp:'Flowchart คือแผนภาพที่แสดงลำดับขั้นตอนการทำงานด้วยสัญลักษณ์ต่างๆ'},
+    {q:'Pseudocode แตกต่างจากโค้ดจริงอย่างไร?',choices:['เร็วกว่า','ไม่ต้องรันได้จริง เขียนเพื่อวางแผน','ใช้ภาษาไทยไม่ได้','มีข้อผิดพลาดน้อยกว่า'],ans:1,exp:'Pseudocode เป็นโค้ดจำลองที่เขียนในภาษาธรรมชาติ ใช้วางแผนก่อนเขียนโค้ดจริง'},
+    {q:'Binary Search ค้นหาข้อมูลได้เร็วกว่า Linear Search เพราะ?',choices:['ข้อมูลมีน้อยกว่า','แบ่งครึ่งช่วงค้นหาทุกรอบ','ใช้หน่วยความจำน้อยกว่า','ทำงานแบบขนาน'],ans:1,exp:'Binary Search แบ่งข้อมูลครึ่งหนึ่งทุกรอบ ทำให้ค้นได้ใน O(log n) ซึ่งเร็วกว่า Linear Search ที่ใช้ O(n)'},
+    {q:'Sorting Algorithm ใดเร็วที่สุดในกรณีเฉลี่ย?',choices:['Bubble Sort','Insertion Sort','Quick Sort','Selection Sort'],ans:2,exp:'Quick Sort มีความซับซ้อนเฉลี่ย O(n log n) ซึ่งเร็วกว่า Bubble, Insertion และ Selection Sort ที่ใช้ O(n²)'},
+    {q:'O(n²) หมายความว่าอย่างไร?',choices:['ทำงาน n ครั้ง','เวลาเพิ่มขึ้นเป็นกำลังสองของข้อมูล','ใช้หน่วยความจำ n²','ทำงานได้ n² คำสั่ง'],ans:1,exp:'Big O Notation แสดงความซับซ้อน O(n²) หมายถึงเวลาทำงานเพิ่มขึ้นเป็นกำลังสองเมื่อข้อมูลเพิ่มขึ้น'},
+    {q:'Recursion คืออะไร?',choices:['การวนซ้ำแบบ for loop','ฟังก์ชันที่เรียกตัวเองซ้ำ','การเรียงข้อมูล','การค้นหาข้อมูล'],ans:1,exp:'Recursion คือเทคนิคที่ฟังก์ชันเรียกตัวเองซ้ำ จนถึงเงื่อนไขหยุด (Base Case)'},
+    {q:'ข้อใดคือตัวอย่างของ Greedy Algorithm?',choices:['Merge Sort','Binary Search','Dijkstra Shortest Path','Bubble Sort'],ans:2,exp:'Dijkstra เป็น Greedy Algorithm ที่เลือกเส้นทางสั้นที่สุดในแต่ละขั้นตอน'},
+    {q:'Stack ใช้หลักการใด?',choices:['FIFO','LIFO','Random Access','Sequential'],ans:1,exp:'Stack ใช้หลัก LIFO (Last In First Out) สิ่งที่ใส่เข้าไปล่าสุดจะถูกนำออกก่อน'},
+    {q:'การวนซ้ำแบบ for loop ต่างจาก while loop อย่างไร?',choices:['for เร็วกว่า','for มักใช้เมื่อรู้จำนวนรอบ while ใช้เมื่อไม่รู้','while ทำงานได้หลายภาษา','ไม่ต่างกัน'],ans:1,exp:'for loop เหมาะเมื่อรู้จำนวนรอบล่วงหน้า ส่วน while loop เหมาะเมื่อหยุดตามเงื่อนไข'},
+  ],
+  data:[
+    {q:'Array คืออะไร?',choices:['ภาษาโปรแกรม','ชุดข้อมูลที่เก็บต่อเนื่องในหน่วยความจำ','ฟังก์ชัน','ลูป'],ans:1,exp:'Array คือโครงสร้างข้อมูลที่เก็บสมาชิกชนิดเดียวกันต่อเนื่องกันในหน่วยความจำ'},
+    {q:'Queue ใช้หลักการใด?',choices:['LIFO','FIFO','Random','Binary'],ans:1,exp:'Queue ใช้หลัก FIFO (First In First Out) เหมือนคิวในชีวิตจริง สิ่งแรกที่เข้าออกก่อน'},
+    {q:'Linked List ต่างจาก Array ในข้อใด?',choices:['เร็วกว่า','ขนาดยืดหยุ่น ไม่ต้องกำหนดล่วงหน้า','ใช้หน่วยความจำน้อยกว่า','ค้นหาเร็วกว่า'],ans:1,exp:'Linked List มีขนาดยืดหยุ่น สามารถเพิ่ม/ลบ Node ได้ง่าย แต่ค้นหาช้ากว่า Array'},
+    {q:'Binary Tree มีลูกได้สูงสุดกี่ Node?',choices:['1','2','4','ไม่จำกัด'],ans:1,exp:'Binary Tree แต่ละ Node มีลูกได้ไม่เกิน 2 Node คือ Left Child และ Right Child'},
+    {q:'Hash Table มีประสิทธิภาพการค้นหาเฉลี่ยเท่าใด?',choices:['O(n)','O(log n)','O(1)','O(n²)'],ans:2,exp:'Hash Table ใช้ Hash Function ทำให้ค้นหาข้อมูลได้ใน O(1) เฉลี่ย'},
+    {q:'Stack ใช้ในสถานการณ์ใด?',choices:['คิวธนาคาร','การ Undo ใน Text Editor','การพิมพ์งาน','การส่งอีเมล'],ans:1,exp:'Stack เหมาะสำหรับ Undo/Redo เพราะการกระทำล่าสุดควรถูกยกเลิกก่อน (LIFO)'},
+    {q:'Graph ใช้แทนอะไรในชีวิตจริง?',choices:['ตาราง','แผนที่เส้นทาง เครือข่ายสังคม','รูปภาพ','เสียง'],ans:1,exp:'Graph ใช้แทนความสัมพันธ์ เช่น แผนที่ GPS เครือข่าย Facebook หรือเส้นทางบิน'},
+    {q:'ข้อใดคือ Time Complexity ของการค้นหาใน Array แบบ Linear?',choices:['O(1)','O(log n)','O(n)','O(n²)'],ans:2,exp:'Linear Search ต้องตรวจสอบทีละตำแหน่ง ในกรณีแย่สุดต้องดู n ตำแหน่ง จึงเป็น O(n)'},
+    {q:'Priority Queue แตกต่างจาก Queue ธรรมดาอย่างไร?',choices:['เร็วกว่า','นำข้อมูลที่มีลำดับความสำคัญสูงออกก่อน','ใช้หน่วยความจำน้อยกว่า','ใส่ข้อมูลได้มากกว่า'],ans:1,exp:'Priority Queue นำข้อมูลที่มี Priority สูงออกก่อน ไม่ใช่ตามลำดับที่เข้ามา'},
+    {q:'Depth-First Search (DFS) ในต้นไม้ทำอะไร?',choices:['ค้นหาทีละระดับ','ลงลึกสุดสาขาก่อนแล้วย้อนกลับ','ค้นหาแบบสุ่ม','เรียงข้อมูล'],ans:1,exp:'DFS ลงลึกในแต่ละสาขาให้สุดก่อน แล้วจึง Backtrack กลับมาดำเนินต่อสาขาอื่น'},
+  ],
+  network:[
+    {q:'IP Address คืออะไร?',choices:['ชื่อเว็บไซต์','ที่อยู่เฉพาะของอุปกรณ์บนเครือข่าย','รหัสผ่าน','โปรโตคอล'],ans:1,exp:'IP Address คือหมายเลขที่ระบุตัวตนของอุปกรณ์บนเครือข่าย เช่น 192.168.1.1'},
+    {q:'HTTP ย่อมาจากอะไร?',choices:['High Transfer Text Protocol','HyperText Transfer Protocol','HyperText Transmission Protocol','High Text Transfer Protocol'],ans:1,exp:'HTTP ย่อมาจาก HyperText Transfer Protocol ใช้รับส่งข้อมูลเว็บไซต์'},
+    {q:'DNS ทำหน้าที่อะไร?',choices:['เข้ารหัสข้อมูล','แปลงชื่อโดเมนเป็น IP Address','กรอง Spam','บีบอัดข้อมูล'],ans:1,exp:'DNS (Domain Name System) แปลงชื่อโดเมน เช่น google.com เป็น IP Address'},
+    {q:'Bandwidth คืออะไร?',choices:['ความเร็วประมวลผล','ปริมาณข้อมูลสูงสุดที่ส่งได้ต่อวินาที','จำนวนอุปกรณ์','ความแรง WiFi'],ans:1,exp:'Bandwidth คือความจุสูงสุดของช่องทางข้อมูล มักวัดเป็น Mbps หรือ Gbps'},
+    {q:'โปรโตคอลใดใช้ส่งอีเมล?',choices:['HTTP','FTP','SMTP','SSH'],ans:2,exp:'SMTP (Simple Mail Transfer Protocol) ใช้สำหรับส่งอีเมล ส่วน POP3/IMAP ใช้รับอีเมล'},
+    {q:'IPv4 และ IPv6 ต่างกันอย่างไร?',choices:['ความเร็ว','จำนวน Address ที่รองรับได้','โปรโตคอล','ราคา'],ans:1,exp:'IPv4 รองรับ ~4.3 พันล้าน Address ส่วน IPv6 รองรับ 340 undecillion address'},
+    {q:'Firewall ทำหน้าที่อะไร?',choices:['เพิ่มความเร็วเน็ต','กรองการรับส่งข้อมูลเพื่อความปลอดภัย','บีบอัดไฟล์','แปลงภาษา'],ans:1,exp:'Firewall ตรวจสอบและกรองข้อมูลที่เข้า-ออกเครือข่าย เพื่อป้องกันการเข้าถึงที่ไม่ได้รับอนุญาต'},
+    {q:'Router ต่างจาก Switch อย่างไร?',choices:['Router เร็วกว่า','Router เชื่อมต่อระหว่างเครือข่าย Switch เชื่อมในเครือข่ายเดียว','Switch ราคาแพงกว่า','ไม่ต่างกัน'],ans:1,exp:'Router นำทางข้อมูลระหว่างเครือข่ายต่างๆ ส่วน Switch เชื่อมต่ออุปกรณ์ภายในเครือข่ายเดียวกัน'},
+    {q:'HTTPS ต่างจาก HTTP อย่างไร?',choices:['เร็วกว่า','มีการเข้ารหัสข้อมูล (SSL/TLS)','รองรับไฟล์ใหญ่กว่า','ใช้ Port ต่างกันเท่านั้น'],ans:1,exp:'HTTPS ใช้ SSL/TLS เข้ารหัสข้อมูลระหว่างส่ง ทำให้ปลอดภัยกว่า HTTP'},
+    {q:'Latency คืออะไร?',choices:['ปริมาณข้อมูล','ความล่าช้าในการส่งข้อมูล','ความเร็ว Download','จำนวนผู้ใช้'],ans:1,exp:'Latency คือเวลาที่ใช้ส่งข้อมูลจากต้นทางถึงปลายทาง มักวัดเป็น milliseconds (ms)'},
+  ],
+  security:[
+    {q:'Phishing คืออะไร?',choices:['ไวรัสคอมพิวเตอร์','การหลอกลวงเพื่อขอข้อมูลส่วนตัว','การแฮก Server','การขโมยไฟล์'],ans:1,exp:'Phishing คือการหลอกลวงผ่านอีเมล/เว็บปลอม เพื่อขโมยรหัสผ่านหรือข้อมูลส่วนตัว'},
+    {q:'การเข้ารหัส (Encryption) ทำอะไร?',choices:['ลบข้อมูล','แปลงข้อมูลให้อ่านไม่ออกโดยไม่มีกุญแจ','บีบอัดข้อมูล','ส่งข้อมูลเร็วขึ้น'],ans:1,exp:'Encryption แปลงข้อมูลเป็นรหัสที่อ่านไม่ออก ต้องใช้ Key ถอดรหัสจึงจะอ่านได้'},
+    {q:'Two-Factor Authentication (2FA) คืออะไร?',choices:['รหัสผ่านสองตัว','การยืนยันตัวตนสองขั้นตอน','สแกนลายนิ้วมือ','การ Login สองครั้ง'],ans:1,exp:'2FA คือการยืนยันตัวตนสองขั้น เช่น รหัสผ่าน + OTP SMS เพิ่มความปลอดภัยมากขึ้น'},
+    {q:'Malware คืออะไร?',choices:['โปรแกรมช่วยเหลือ','ซอฟต์แวร์ที่ออกแบบมาเพื่อสร้างความเสียหาย','ระบบปฏิบัติการ','โปรแกรมแอนตี้ไวรัส'],ans:1,exp:'Malware (Malicious Software) คือซอฟต์แวร์ประสงค์ร้าย เช่น Virus, Worm, Ransomware'},
+    {q:'Ransomware ทำอะไร?',choices:['ขโมยรหัสผ่าน','เข้ารหัสไฟล์แล้วเรียกค่าไถ่','ส่ง Spam','ชะลอความเร็วเน็ต'],ans:1,exp:'Ransomware เข้ารหัสไฟล์ในเครื่องเหยื่อแล้วเรียกค่าไถ่เป็นเงิน Crypto เพื่อแลกกุญแจถอดรหัส'},
+    {q:'VPN ช่วยอะไร?',choices:['เพิ่มความเร็วเน็ต','ซ่อน IP และเข้ารหัสการเชื่อมต่อ','บล็อกโฆษณา','ถอดรหัสไฟล์'],ans:1,exp:'VPN (Virtual Private Network) ซ่อน IP จริงและเข้ารหัสการเชื่อมต่อ เพิ่มความเป็นส่วนตัว'},
+    {q:'SQL Injection คืออะไร?',choices:['วิธีเขียน SQL','การโจมตีโดยแทรกโค้ด SQL ลงในฟอร์ม','การสำรองข้อมูล','การบีบอัดฐานข้อมูล'],ans:1,exp:'SQL Injection คือการโจมตีที่ใส่โค้ด SQL อันตรายในช่องกรอกข้อมูล เพื่อเข้าถึงหรือลบข้อมูลในฐานข้อมูล'},
+    {q:'Public Key Cryptography คืออะไร?',choices:['กุญแจเดียวเข้าและถอดรหัส','ใช้คู่กุญแจ: Public เข้ารหัส Private ถอดรหัส','ระบบรหัสผ่าน','การสแกนลายนิ้วมือ'],ans:1,exp:'Public Key Crypto ใช้คู่กุญแจ ผู้ส่งเข้ารหัสด้วย Public Key ผู้รับถอดด้วย Private Key'},
+    {q:'DDoS Attack คืออะไร?',choices:['ขโมยข้อมูล','ส่ง Traffic มหาศาลเพื่อทำให้ Server ล่ม','ติดตั้ง Backdoor','แก้ไขข้อมูล'],ans:1,exp:'DDoS (Distributed Denial of Service) ส่ง Request จำนวนมหาศาลพร้อมกัน ทำให้ Server ไม่สามารถให้บริการได้'},
+    {q:'Zero-Day Vulnerability คืออะไร?',choices:['Bug ที่เพิ่งพบและยังไม่มี Patch แก้ไข','ช่องโหว่เก่า','การอัปเดตระบบ','ไวรัสใหม่'],ans:0,exp:'Zero-Day คือช่องโหว่ที่เพิ่งค้นพบและยังไม่มี Patch แก้ไข ทำให้อันตรายมากเพราะผู้โจมตีใช้ก่อนที่จะมีการแก้ไข'},
+  ],
+  ai:[
+    {q:'Machine Learning คืออะไร?',choices:['การเขียนโปรแกรมด้วยมือ','คอมพิวเตอร์เรียนรู้จากข้อมูลโดยไม่ต้องโปรแกรมทุกขั้น','หุ่นยนต์','การค้นหาข้อมูล'],ans:1,exp:'Machine Learning คือ AI ที่เรียนรู้รูปแบบจากข้อมูล และปรับปรุงตัวเองโดยไม่ต้องเขียนกฎทุกข้อ'},
+    {q:'Neural Network ได้แรงบันดาลใจมาจากอะไร?',choices:['เครือข่ายคอมพิวเตอร์','โครงสร้างสมองมนุษย์','แผงวงจร','อินเทอร์เน็ต'],ans:1,exp:'Neural Network ได้แรงบันดาลใจจากเซลล์ประสาทในสมองมนุษย์ ประกอบด้วย Node เชื่อมกันหลายชั้น'},
+    {q:'Supervised Learning คืออะไร?',choices:['เรียนรู้โดยไม่มีคำตอบ','เรียนรู้จากข้อมูลที่มีคำตอบกำกับแล้ว','เรียนรู้จากรางวัล','เรียนรู้โดยสุ่ม'],ans:1,exp:'Supervised Learning เรียนรู้จาก Labeled Data ที่มีทั้ง Input และ Output ที่ถูกต้อง'},
+    {q:'ChatGPT เป็น AI ประเภทใด?',choices:['Image Recognition','Large Language Model (LLM)','Recommendation System','Computer Vision'],ans:1,exp:'ChatGPT เป็น LLM (Large Language Model) ที่เทรนด้วยข้อความจำนวนมหาศาล เชี่ยวชาญด้านภาษา'},
+    {q:'Overfitting ในการเทรน AI คืออะไร?',choices:['โมเดลเรียนรู้น้อยเกินไป','โมเดลจำข้อมูลเทรนมากเกินไปจนทำงานกับข้อมูลใหม่ไม่ดี','โมเดลเร็วเกินไป','การใช้ข้อมูลมากเกินไป'],ans:1,exp:'Overfitting คือโมเดลที่จำข้อมูลเทรนแทนที่จะเรียนรู้รูปแบบทั่วไป ทำให้ Accuracy ต่ำเมื่อเจอข้อมูลใหม่'},
+    {q:'Training Data คืออะไร?',choices:['โปรแกรม AI','ข้อมูลที่ใช้สอน AI ให้เรียนรู้','ผลลัพธ์จาก AI','รางวัลสำหรับ AI'],ans:1,exp:'Training Data คือชุดข้อมูลที่ใช้ฝึกโมเดล AI ยิ่งมีมากและหลากหลาย AI จะแม่นยำมากขึ้น'},
+    {q:'Computer Vision ทำอะไร?',choices:['เขียนโค้ด','ประมวลผลและเข้าใจรูปภาพ/วิดีโอ','แปลภาษา','สร้างเสียง'],ans:1,exp:'Computer Vision คือ AI ที่ประมวลผลและตีความรูปภาพและวิดีโอ เช่น จดจำใบหน้า ตรวจจับวัตถุ'},
+    {q:'Reinforcement Learning แตกต่างจาก Supervised Learning อย่างไร?',choices:['เร็วกว่า','เรียนรู้จากรางวัลและการลงโทษ ไม่ใช่จาก Label','ใช้ข้อมูลน้อยกว่า','แม่นยำกว่า'],ans:1,exp:'Reinforcement Learning เรียนรู้โดยทดลองทำและรับ Reward/Penalty เช่น การสอน AI เล่นเกม'},
+    {q:'NLP (Natural Language Processing) คืออะไร?',choices:['การประมวลผลรูปภาพ','การประมวลผลภาษามนุษย์','การสร้างหุ่นยนต์','การค้นหาเส้นทาง'],ans:1,exp:'NLP คือ AI ที่เข้าใจและประมวลผลภาษามนุษย์ เช่น แปลภาษา วิเคราะห์ความรู้สึก สรุปข้อความ'},
+    {q:'Deep Learning ต่างจาก Machine Learning ธรรมดาอย่างไร?',choices:['เร็วกว่า','ใช้ Neural Network หลายชั้น เรียนรู้ Feature อัตโนมัติ','ใช้ข้อมูลน้อยกว่า','แม่นยำเสมอ'],ans:1,exp:'Deep Learning ใช้ Neural Network ลึกหลายชั้น สามารถเรียนรู้ Feature ซับซ้อนได้เองจากข้อมูลดิบ'},
+  ],
+  code:[
+    {q:'Variable คืออะไร?',choices:['ฟังก์ชัน','กล่องเก็บข้อมูลที่มีชื่อ','การวนซ้ำ','เงื่อนไข'],ans:1,exp:'Variable คือกล่องที่ใช้เก็บข้อมูลในหน่วยความจำ มีชื่อเรียก ค่าในนั้นสามารถเปลี่ยนได้'},
+    {q:'ผลลัพธ์ของ 10 % 3 ใน Python คืออะไร?',choices:['3','0','1','3.33'],ans:2,exp:'% คือ Modulo (เศษของการหาร) 10 ÷ 3 = 3 เหลือเศษ 1 ดังนั้น 10 % 3 = 1'},
+    {q:'ฟังก์ชัน (Function) ในโปรแกรมมิ่งคืออะไร?',choices:['ชนิดข้อมูล','บล็อกโค้ดที่ใช้ซ้ำได้ เรียกด้วยชื่อ','การวนซ้ำ','ตัวแปร'],ans:1,exp:'Function คือกลุ่มโค้ดที่ทำงานเฉพาะอย่าง สามารถเรียกใช้ซ้ำได้หลายครั้งโดยไม่ต้องเขียนใหม่'},
+    {q:'Boolean มีค่าได้กี่ประเภท?',choices:['1','2','3','ไม่จำกัด'],ans:1,exp:'Boolean มีค่าได้เพียง 2 ประเภทคือ True หรือ False ใช้ในเงื่อนไขและการควบคุมโปรแกรม'},
+    {q:'Bug ในโปรแกรมคืออะไร?',choices:['ฟีเจอร์ใหม่','ข้อผิดพลาดในโค้ดที่ทำให้โปรแกรมทำงานผิดพลาด','การอัปเดต','ไลบรารี'],ans:1,exp:'Bug คือข้อผิดพลาดในโค้ดที่ทำให้โปรแกรมทำงานไม่ถูกต้องตามที่ต้องการ'},
+    {q:'Python ใช้อะไรแทน {} เพื่อแบ่งบล็อกโค้ด?',choices:['วงเล็บ ()','เครื่องหมาย :','การเยื้อง (Indentation)','เครื่องหมาย ;'],ans:2,exp:'Python ใช้ Indentation (การย่อหน้า) เพื่อกำหนดขอบเขตของบล็อกโค้ด แทนการใช้ {}'},
+    {q:'List ใน Python ต่างจาก Tuple อย่างไร?',choices:['เก็บได้มากกว่า','List แก้ไขได้ Tuple ไม่สามารถแก้ไขหลังสร้าง','List เร็วกว่า','ไม่ต่างกัน'],ans:1,exp:'List เป็น Mutable (แก้ไขได้) ส่วน Tuple เป็น Immutable (แก้ไขไม่ได้หลังสร้าง)'},
+    {q:'การ Debug หมายความว่าอะไร?',choices:['เขียนโค้ดใหม่','หาและแก้ไข Bug ในโปรแกรม','ลบโปรแกรม','รันโปรแกรม'],ans:1,exp:'Debugging คือกระบวนการค้นหาและแก้ไข Bug เพื่อให้โปรแกรมทำงานได้อย่างถูกต้อง'},
+    {q:'API คืออะไร?',choices:['ภาษาโปรแกรม','ตัวเชื่อมต่อที่ช่วยให้โปรแกรมสื่อสารกันได้','ฐานข้อมูล','ระบบปฏิบัติการ'],ans:1,exp:'API (Application Programming Interface) คือชุดกฎสำหรับการสื่อสารระหว่างโปรแกรม เช่น การดึงข้อมูลสภาพอากาศ'},
+    {q:'Open Source หมายความว่าอะไร?',choices:['โปรแกรมฟรี','Source Code เปิดเผยสาธารณะ ทุกคนดู/แก้ไขได้','โปรแกรมเปิดตลอดเวลา','ไม่มีลิขสิทธิ์'],ans:1,exp:'Open Source คือโปรแกรมที่เปิดเผย Source Code สาธารณะ ทุกคนสามารถดู แก้ไข และนำไปใช้ต่อได้'},
+  ],
+};
+
+// ===== LEADERBOARD DATA =====
+const lbData = [
+  {name:'น้องเน็ต',avatar:'👩‍💻',score:4200,me:false},
+  {name:'คุณบอย',avatar:'🧑‍💻',score:3800,me:false},
+  {name:'น้องแนน',avatar:'👧',score:3500,me:false},
+  {name:'คุณปิ๊ก',avatar:'🧒',score:3200,me:false},
+  {name:'น้องแก้ว',avatar:'👱‍♀️',score:2900,me:false},
+  {name:'ฉัน',avatar:'🧑‍💻',score:gs.totalScore,me:true},
+  {name:'คุณโอ๊ต',avatar:'🧔',score:2100,me:false},
+  {name:'น้องพลอย',avatar:'👩',score:1800,me:false},
+];
+
+// ===== QUIZ STATE =====
+let currentTopic = null, currentQuestions = [], currentQIdx = 0;
+let quizScore = 0, quizCorrect = 0, quizWrong = 0, quizStreak = 0, maxQStreak = 0;
+let timerInterval = null, timeLeft = 20;
+let answered = false;
+
+// ===== RENDER FUNCTIONS =====
+function updateHome(){
+  const maxXP = gs.level * 100;
+  const xpPct = Math.min((gs.xp % 100) / 100 * 100, 100);
+  document.getElementById('xp-bar').style.width = xpPct + '%';
+  document.getElementById('xp-text').textContent = (gs.xp % 100) + ' / 100';
+  document.getElementById('player-level-text').textContent = `LEVEL ${gs.level} · ${getLevelTitle(gs.level)}`;
+  document.getElementById('home-streak').textContent = gs.maxStreak;
+  document.getElementById('home-score').textContent = gs.totalScore;
+  document.getElementById('home-badge').textContent = gs.badges;
+}
+
+function getLevelTitle(lvl){
+  const t=['ROOKIE','STUDENT','CODER','HACKER','EXPERT','MASTER','LEGEND'];
+  return t[Math.min(lvl-1,t.length-1)];
+}
+
+function renderTopics(){
+  const grid = document.getElementById('topic-grid');
+  grid.innerHTML = '';
+  topics.forEach(t => {
+    const stars = gs.completedTopics[t.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.setAttribute('data-color', t.color);
+    let starsHtml = '';
+    for(let i=0;i<3;i++) starsHtml += `<span class="star ${i<stars?'lit':''}">★</span>`;
+    card.innerHTML = `<div class="topic-icon">${t.icon}</div><div class="topic-name">${t.name}</div><div class="topic-questions">${t.questions} ข้อ</div><div class="topic-stars">${starsHtml}</div>`;
+    card.onclick = () => startQuiz(t.id);
+    grid.appendChild(card);
+  });
+}
+
+function renderLeaderboard(){
+  const sorted = [...lbData].sort((a,b)=>b.score-a.score);
+  const list = document.getElementById('lb-list');
+  list.innerHTML = '';
+  sorted.forEach((p,i)=>{
+    const item = document.createElement('div');
+    item.className = 'lb-item' + (p.me?' me':'');
+    const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const rankDisplay = i<3 ? ['🥇','🥈','🥉'][i] : i+1;
+    item.innerHTML = `<div class="lb-rank ${rankClass}">${rankDisplay}</div><div class="lb-avatar" style="background:var(--surface2)">${p.avatar}</div><div class="lb-name">${p.name}${p.me?' (ฉัน)':''}</div><div class="lb-score">${p.score.toLocaleString()}</div>`;
+    list.appendChild(item);
+  });
+}
+
+// ===== QUIZ LOGIC =====
+function startQuiz(topicId){
+  currentTopic = topicId;
+  currentQuestions = [...qBank[topicId]].sort(()=>Math.random()-0.5).slice(0,10);
+  currentQIdx = 0; quizScore = 0; quizCorrect = 0; quizWrong = 0; quizStreak = 0; maxQStreak = 0;
+  showScreen('quiz');
+  showQuestion();
+}
+
+function showQuestion(){
+  answered = false;
+  const q = currentQuestions[currentQIdx];
+  const total = currentQuestions.length;
+  document.getElementById('quiz-prog').style.width = (currentQIdx/total*100)+'%';
+  document.getElementById('quiz-q-info').textContent = `คำถาม ${currentQIdx+1}/${total}`;
+  document.getElementById('quiz-score-info').textContent = `⭐ ${quizScore}`;
+  document.getElementById('q-num').textContent = `QUESTION ${String(currentQIdx+1).padStart(2,'0')}`;
+  document.getElementById('q-text').textContent = q.q;
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.choices.forEach((c,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<div class="choice-letter">${letters[i]}</div>${c}`;
+    btn.onclick = () => selectAnswer(i, btn);
+    choicesEl.appendChild(btn);
+  });
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft = 20;
+  const timerEl = document.getElementById('timer');
+  timerEl.textContent = timeLeft;
+  timerEl.classList.remove('urgent');
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    timerEl.textContent = timeLeft;
+    if(timeLeft <= 5) timerEl.classList.add('urgent');
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      if(!answered) timeOut();
+    }
+  }, 1000);
+}
+
+function timeOut(){
+  answered = true;
+  const q = currentQuestions[currentQIdx];
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach((b,i)=>{ b.disabled=true; if(i===q.ans) b.classList.add('reveal'); });
+  quizStreak = 0;
+  showFeedback(false, `หมดเวลา! คำตอบที่ถูกคือ: ${q.choices[q.ans]}`, q.exp);
+  quizWrong++;
+}
+
+function selectAnswer(idx, btn){
+  if(answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  const q = currentQuestions[currentQIdx];
+  const isCorrect = idx === q.ans;
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach((b,i)=>{ b.disabled=true; if(i===q.ans) b.classList.add(isCorrect?'correct':'reveal'); });
+  if(!isCorrect) btn.classList.add('wrong');
+  if(isCorrect){
+    const bonus = Math.max(1, timeLeft);
+    const pts = 10 + bonus;
+    quizScore += pts;
+    quizCorrect++;
+    quizStreak++;
+    if(quizStreak > maxQStreak) maxQStreak = quizStreak;
+    if(quizStreak >= 3) showStreakToast(quizStreak);
+    showFeedback(true, `ถูกต้อง! +${pts} คะแนน 🎉`, q.exp);
+  } else {
+    quizStreak = 0;
+    showFeedback(false, `ไม่ถูกต้อง คำตอบที่ถูกคือ: ${q.choices[q.ans]}`, q.exp);
+    quizWrong++;
+  }
+  document.getElementById('quiz-score-info').textContent = `⭐ ${quizScore}`;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function showFeedback(correct, title, text){
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  fb.className = 'feedback-box' + (correct?'':' wrong');
+  document.getElementById('fb-title').textContent = title;
+  document.getElementById('fb-text').textContent = text;
+}
+
+function showStreakToast(streak){
+  const t = document.getElementById('streak-toast');
+  t.textContent = `🔥 ${streak} Streak!`;
+  t.style.display = 'block';
+  setTimeout(()=>{ t.style.display='none'; }, 1800);
+}
+
+function nextQuestion(){
+  currentQIdx++;
+  if(currentQIdx >= currentQuestions.length) endQuiz();
+  else showQuestion();
+}
+
+function endQuiz(){
+  clearInterval(timerInterval);
+  const xpEarned = Math.floor(quizScore * 0.5);
+  gs.totalScore += quizScore;
+  gs.xp += xpEarned;
+  if(maxQStreak > gs.maxStreak) gs.maxStreak = maxQStreak;
+  while(gs.xp >= gs.level * 100){ gs.xp -= gs.level*100; gs.level++; }
+  const stars = quizCorrect >= 9 ? 3 : quizCorrect >= 7 ? 2 : quizCorrect >= 5 ? 1 : 0;
+  if(stars > (gs.completedTopics[currentTopic]||0)){
+    gs.completedTopics[currentTopic] = stars;
+    if(stars === 3) gs.badges++;
+  }
+  saveGS();
+  lbData.find(p=>p.me).score = gs.totalScore;
+  const pct = Math.round(quizCorrect / currentQuestions.length * 100);
+  const badges = quizCorrect >= 9 ? '🏆' : quizCorrect >= 7 ? '🥈' : quizCorrect >= 5 ? '🥉' : '📚';
+  const titles = ['ต้องฝึกเพิ่มนะ!','ทำได้ดีขึ้น!','ผ่านแล้ว!','ยอดเยี่ยม!','เก่งมาก! Perfect!'];
+  const tIdx = quizCorrect >= 9 ? 4 : quizCorrect >= 7 ? 3 : quizCorrect >= 5 ? 2 : quizCorrect >= 3 ? 1 : 0;
+  document.getElementById('result-badge').textContent = badges;
+  document.getElementById('result-title').textContent = titles[tIdx];
+  document.getElementById('result-score').textContent = quizScore;
+  document.getElementById('res-correct').textContent = quizCorrect;
+  document.getElementById('res-wrong').textContent = quizWrong;
+  document.getElementById('res-streak').textContent = maxQStreak;
+  document.getElementById('xp-gained').textContent = `+ ${xpEarned} XP`;
+  showScreen('result');
+  updateHome();
+}
+
+function retryQuiz(){ startQuiz(currentTopic); }
+function confirmQuit(){
+  clearInterval(timerInterval);
+  if(confirm('ออกจากด่าน? คะแนนจะไม่ถูกบันทึก')) showScreen('topics');
+  else startTimer();
+}
+
+// ===== AI CHAT =====
+const quickPrompts = ['อธิบาย Algorithm','Binary Search คืออะไร','Recursion คืออะไร','Python list vs tuple','Cybersecurity เบื้องต้น','AI คืออะไร'];
+const chatHistory = [];
+
+function initChat(){
+  const chips = document.getElementById('quick-chips');
+  chips.innerHTML = '';
+  quickPrompts.forEach(p=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = p;
+    chip.onclick = () => { document.getElementById('chat-input').value = p; sendChat(); };
+    chips.appendChild(chip);
+  });
+  addMsg('ai', 'สวัสดีครับ! ฉันคือ ComBot AI ผู้ช่วยสอนวิทยาการคำนวณ 🤖\n\nถามได้เลยครับ ไม่ว่าจะเป็น Algorithm, โครงสร้างข้อมูล, เครือข่าย, ความปลอดภัย, AI หรือการเขียนโปรแกรม!');
+}
+
+function addMsg(role, text){
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const now = new Date().toLocaleTimeString('th-TH', {hour:'2-digit',minute:'2-digit'});
+  div.innerHTML = `<div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function showTyping(){
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = 'typing-indicator';
+  div.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function hideTyping(){
+  const t = document.getElementById('typing-indicator');
+  if(t) t.remove();
+}
+
+async function sendChat(){
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  addMsg('user', text);
+  chatHistory.push({role:'user', content:text});
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`คุณคือ ComBot AI ผู้ช่วยสอนวิทยาการคำนวณสำหรับนักเรียน ม.ปลาย ตอบเป็นภาษาไทยที่เข้าใจง่าย สั้นกระชับ ใช้ตัวอย่างที่เกี่ยวกับชีวิตประจำวันของวัยรุ่น ใช้ emoji ประกอบเล็กน้อย ห้ามตอบยาวเกิน 200 คำ ถ้ามีโค้ดให้ใส่ไว้ในบรรทัดใหม่`,
+        messages: chatHistory.slice(-10)
+      })
+    });
+    const data = await res.json();
+    hideTyping();
+    if(data.content && data.content[0]){
+      const reply = data.content[0].text;
+      chatHistory.push({role:'assistant', content:reply});
+      addMsg('ai', reply);
+    } else {
+      addMsg('ai','ขอโทษครับ ตอนนี้ระบบมีปัญหาชั่วคราว ลองอีกครั้งนะครับ 🙏');
+    }
+  } catch(e){
+    hideTyping();
+    addMsg('ai','ขอโทษครับ ไม่สามารถเชื่อมต่อได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่นะครับ 🙏');
+  }
+  btn.disabled = false;
+}
+
+function handleChatKey(e){
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+}
+
+function autoResize(el){
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+// ===== NAVIGATION =====
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navMap = {home:'nav-home',topics:'nav-topics',aichat:'nav-aichat',leaderboard:'nav-leaderboard',quiz:'nav-topics',result:'nav-topics'};
+  const navEl = document.getElementById(navMap[id]);
+  if(navEl) navEl.classList.add('active');
+  if(id==='topics') renderTopics();
+  if(id==='leaderboard') renderLeaderboard();
+  if(id==='aichat' && document.getElementById('chat-messages').children.length===0) initChat();
+}
+
+
+// ===== MIC SENSOR (Web Speech API) =====
+let recognition = null;
+let isRecording = false;
+
+function initSpeech(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){ document.getElementById('mic-btn').title='เบราว์เซอร์ไม่รองรับ'; return null; }
+  const r = new SpeechRecognition();
+  r.lang = 'th-TH';
+  r.continuous = false;
+  r.interimResults = true;
+  r.onstart = () => {
+    isRecording = true;
+    document.getElementById('mic-btn').classList.add('recording');
+    document.getElementById('mic-status').textContent = '🔴 กำลังฟัง...';
+  };
+  r.onresult = (e) => {
+    const transcript = Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('chat-input').value = transcript;
+    if(e.results[e.results.length-1].isFinal){
+      document.getElementById('mic-status').textContent = '✅ ได้ยินแล้ว กำลังส่ง...';
+      setTimeout(()=>{ sendChat(); stopMic(); }, 400);
+    }
+  };
+  r.onerror = (e) => {
+    document.getElementById('mic-status').textContent = e.error==='not-allowed'?'❌ กรุณาอนุญาต Microphone':'❌ ไม่ได้ยิน ลองอีกครั้ง';
+    stopMic();
+  };
+  r.onend = () => stopMic();
+  return r;
+}
+
+function toggleMic(){
+  if(!recognition) recognition = initSpeech();
+  if(!recognition){ alert('เบราว์เซอร์ของคุณไม่รองรับการรับเสียง กรุณาใช้ Chrome หรือ Safari'); return; }
+  if(isRecording){ recognition.stop(); }
+  else { recognition.start(); }
+}
+
+function stopMic(){
+  isRecording = false;
+  document.getElementById('mic-btn').classList.remove('recording');
+  setTimeout(()=>{ document.getElementById('mic-status').textContent=''; }, 2000);
+}
+// ===== INIT =====
+updateHome();
+</script>
+</body>
+</html>

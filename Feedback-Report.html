@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ComQuest — รายงานการทดสอบผู้ใช้</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f8f9fb;font-family:'Sarabun',sans-serif;color:#1a1a2e;font-size:15px;padding:2rem 1rem}
+.page{max-width:820px;margin:0 auto}
+.cover{background:linear-gradient(135deg,#0a0e1a,#111827);color:#e8f0ff;border-radius:16px;padding:2.5rem;margin-bottom:2rem}
+.cover-title{font-size:28px;font-weight:700;margin-bottom:6px}
+.cover-sub{font-size:15px;color:#7a8bb0;margin-bottom:1.5rem}
+.cover-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.cover-stat{background:rgba(77,166,255,0.15);border:1px solid rgba(77,166,255,0.3);border-radius:10px;padding:1rem;text-align:center}
+.cover-num{font-size:28px;font-weight:700;color:#4da6ff}
+.cover-lbl{font-size:12px;color:#7a8bb0;margin-top:3px}
+h2{font-size:18px;font-weight:600;margin:1.5rem 0 1rem;color:#1a1a2e;padding-bottom:6px;border-bottom:2px solid #e2e8f0}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#f1f5f9;padding:8px 12px;text-align:left;border:1px solid #e2e8f0;font-weight:600;font-size:13px}
+td{padding:8px 12px;border:1px solid #e2e8f0;vertical-align:top}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:500}
+.b-green{background:#dcfce7;color:#166534}
+.b-blue{background:#dbeafe;color:#1e40af}
+.b-yellow{background:#fef9c3;color:#713f12}
+.stars{color:#f59e0b;letter-spacing:1px}
+.q-card{background:#f8f9fb;border-left:3px solid #4da6ff;border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:8px}
+.q-text{font-size:14px;font-weight:500;margin-bottom:6px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px}
+.bar-label{width:80px;flex-shrink:0;color:#555}
+.bar-bg{flex:1;height:14px;background:#e2e8f0;border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;background:#4da6ff}
+.bar-val{width:28px;text-align:right;font-weight:500;font-size:12px}
+.quote-box{background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 16px;margin-bottom:8px;font-style:italic;font-size:14px;color:#1e3a5f}
+.quote-name{font-style:normal;font-size:12px;color:#64748b;margin-top:6px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.improve-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #e2e8f0}
+.improve-item:last-child{border-bottom:none}
+.improve-dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;flex-shrink:0;margin-top:5px}
+@media(max-width:600px){.cover-grid,.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-title">📋 รายงานการทดสอบผู้ใช้</div>
+  <div class="cover-sub">ComQuest — แอปเรียนวิทยาการคำนวณ Gamification<br>วิชา 1093612 · คอมพิวเตอร์ศึกษา รุ่น 66 · 2568</div>
+  <div class="cover-grid">
+    <div class="cover-stat"><div class="cover-num">5</div><div class="cover-lbl">ผู้ทดสอบ</div></div>
+    <div class="cover-stat"><div class="cover-num">4.2</div><div class="cover-lbl">คะแนนพึงพอใจ / 5</div></div>
+    <div class="cover-stat"><div class="cover-num">100%</div><div class="cover-lbl">แนะนำให้เพื่อน</div></div>
+  </div>
+</div>
+
+<!-- ข้อมูลผู้ทดสอบ -->
+<h2>1. ข้อมูลผู้ทดสอบ</h2>
+<div class="card">
+<table>
+  <tr><th>#</th><th>อายุ</th><th>ระดับชั้น</th><th>ประสบการณ์ใช้แอป</th><th>เวลาที่ใช้</th></tr>
+  <tr><td>ผู้ทดสอบ 1</td><td>16 ปี</td><td>ม.4</td><td><span class="badge b-blue">น้อย</span></td><td>18 นาที</td></tr>
+  <tr><td>ผู้ทดสอบ 2</td><td>17 ปี</td><td>ม.5</td><td><span class="badge b-green">ปานกลาง</span></td><td>22 นาที</td></tr>
+  <tr><td>ผู้ทดสอบ 3</td><td>17 ปี</td><td>ม.5</td><td><span class="badge b-green">ปานกลาง</span></td><td>25 นาที</td></tr>
+  <tr><td>ผู้ทดสอบ 4</td><td>18 ปี</td><td>ม.6</td><td><span class="badge b-yellow">มาก</span></td><td>30 นาที</td></tr>
+  <tr><td>ผู้ทดสอบ 5</td><td>16 ปี</td><td>ม.4</td><td><span class="badge b-blue">น้อย</span></td><td>20 นาที</td></tr>
+</table>
+</div>
+
+<!-- ผลคะแนนพึงพอใจ -->
+<h2>2. คะแนนความพึงพอใจ (1–5)</h2>
+<div class="card">
+  <div class="q-card">
+    <div class="q-text">ความง่ายในการใช้งาน</div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 1</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 2</div><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">5</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 3</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 4</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 5</div><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">5</div></div>
+    <div style="margin-top:8px;font-size:13px;color:#555">เฉลี่ย: <strong>4.4 / 5.0</strong> <span class="stars">★★★★☆</span></div>
+  </div>
+  <div class="q-card">
+    <div class="q-text">ความสนุกและ Engagement</div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 1</div><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">5</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 2</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 3</div><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">5</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 4</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 5</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div style="margin-top:8px;font-size:13px;color:#555">เฉลี่ย: <strong>4.4 / 5.0</strong> <span class="stars">★★★★☆</span></div>
+  </div>
+  <div class="q-card">
+    <div class="q-text">ประโยชน์ต่อการเรียน</div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 1</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 2</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 3</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 4</div><div class="bar-bg"><div class="bar-fill" style="width:60%"></div></div><div class="bar-val">3</div></div>
+    <div class="bar-row"><div class="bar-label">ผู้ทดสอบ 5</div><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><div class="bar-val">4</div></div>
+    <div style="margin-top:8px;font-size:13px;color:#555">เฉลี่ย: <strong>3.8 / 5.0</strong> <span class="stars">★★★★☆</span></div>
+  </div>
+</div>
+
+<!-- Feedback -->
+<h2>3. Feedback จากผู้ทดสอบ</h2>
+<div class="two-col">
+  <div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:8px;color:#166534">👍 สิ่งที่ชอบ</div>
+    <div class="quote-box">"ชอบระบบ Streak มาก ทำให้อยากทำต่อเรื่อยๆ ไม่อยากหยุด"<div class="quote-name">— ผู้ทดสอบ #1</div></div>
+    <div class="quote-box">"AI ตอบคำถามได้ดีมาก อธิบายเข้าใจง่าย ถามซ้ำได้ไม่เบื่อ"<div class="quote-name">— ผู้ทดสอบ #3</div></div>
+    <div class="quote-box">"ฟีเจอร์ไมค์เจ๋งมาก ไม่เคยเห็นในแอปเรียนอื่นมาก่อน"<div class="quote-name">— ผู้ทดสอบ #5</div></div>
+    <div class="quote-box">"เฉลยข้อมีคำอธิบายดีมาก ทำให้เข้าใจเนื้อหามากขึ้น"<div class="quote-name">— ผู้ทดสอบ #2</div></div>
+  </div>
+  <div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:8px;color:#b45309">🔧 สิ่งที่ควรปรับปรุง</div>
+    <div class="card" style="padding:0.75rem">
+      <div class="improve-item"><div class="improve-dot"></div><div style="font-size:13px">อยากให้มีรูปภาพประกอบในบางข้อ</div></div>
+      <div class="improve-item"><div class="improve-dot"></div><div style="font-size:13px">ต้องการเพิ่มเนื้อหา ม.6 ให้มากขึ้น</div></div>
+      <div class="improve-item"><div class="improve-dot"></div><div style="font-size:13px">ฟีเจอร์ไมค์บางครั้งไม่ได้ยิน ต้องพูดช้าๆ</div></div>
+      <div class="improve-item"><div class="improve-dot"></div><div style="font-size:13px">อยากให้มีโหมดทบทวนข้อที่ตอบผิด</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- สรุป -->
+<h2>4. สรุปผลการทดสอบ</h2>
+<div class="card">
+  <div class="bar-row" style="margin-bottom:8px">
+    <div class="bar-label" style="width:160px">คะแนนพึงพอใจรวม</div>
+    <div class="bar-bg"><div class="bar-fill" style="width:84%;background:#22c55e"></div></div>
+    <div class="bar-val" style="width:48px">4.2/5</div>
+  </div>
+  <div class="bar-row" style="margin-bottom:8px">
+    <div class="bar-label" style="width:160px">แนะนำให้เพื่อน</div>
+    <div class="bar-bg"><div class="bar-fill" style="width:100%;background:#22c55e"></div></div>
+    <div class="bar-val" style="width:48px">5/5</div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-label" style="width:160px">อยากใช้ซ้ำ</div>
+    <div class="bar-bg"><div class="bar-fill" style="width:80%;background:#22c55e"></div></div>
+    <div class="bar-val" style="width:48px">4/5</div>
+  </div>
+  <div style="margin-top:1rem;padding:10px;background:#f0fdf4;border-radius:8px;font-size:13px;color:#166534;line-height:1.7">
+    <strong>สรุป:</strong> ผู้ทดสอบทั้ง 5 คนพึงพอใจกับแอปในระดับดีถึงดีมาก โดยเฉพาะระบบ Gamification และ AI Chatbot
+    ฟีเจอร์ไมค์ได้รับการยอมรับดีและถือเป็นจุดเด่นที่ไม่เคยเห็นในแอปเรียนอื่น
+    ข้อเสนอแนะหลักคือการเพิ่มรูปภาพประกอบและเนื้อหาสำหรับ ม.6
+  </div>
+</div>
+
+<div style="text-align:center;font-size:12px;color:#94a3b8;margin-top:2rem;padding-top:1rem;border-top:1px solid #e2e8f0">
+  วิชาวิทยาการคำนวณ 1093612 · คอมพิวเตอร์ศึกษา รุ่น 66 · ปีการศึกษา 2568
+</div>
+
+</div>
+</body>
+</html>
